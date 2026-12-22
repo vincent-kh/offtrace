@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Meta tags for search engines and social media previews -->
+  <meta name="description" content="Most vision-language models fail to follow a line in a drawing. We test each stage of the model and find that the line is lost after the middle layers of the language model.">
+  <meta property="og:title" content="Where Do VLMs Lose the Line?"/>
+  <meta property="og:description" content="Locating and fixing line-tracing failure in vision-language models."/>
+  <meta property="og:url" content="https://vincent-kh.github.io/offtrace/"/>
+  <meta property="og:image" content="https://vincent-kh.github.io/offtrace/static/images/task.png"/>
+  <meta name="twitter:title" content="Where Do VLMs Lose the Line?">
+  <meta name="twitter:description" content="Locating and fixing line-tracing failure in vision-language models.">
+  <meta name="twitter:image" content="https://vincent-kh.github.io/offtrace/static/images/task.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="keywords" content="vision-language models, line tracing, interpretability, probing, LoRA, Qwen3-VL">
+
+  <title>Where Do VLMs Lose the Line?</title>
+  <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg">
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
+
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/bulma-carousel.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script src="static/js/bulma-carousel.min.js"></script>
+  <script src="static/js/index.js"></script>
+</head>
+<body>
+
+<!-- Title, authors and links -->
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-1 publication-title">Where Do VLMs Lose the Line?</h1>
+          <h2 class="subtitle is-4 publication-subtitle">Locating and fixing line-tracing failure in vision-language models</h2>
+          <div class="is-size-5 publication-authors">
+            <span class="author-block">Chih-Jui Wu,</span>
+            <span class="author-block">Chi-Lei Tsai,</span>
+            <span class="author-block">I-Hsien Chuang,</span>
+            <span class="author-block">Pin-Hao Chen,</span>
+            <span class="author-block">Tzu-Yi Wang</span>
+          </div>
+          <div class="is-size-5 publication-authors">
+            <span class="author-block">National Taiwan University · Multimodal AI, Fall 2026</span>
+          </div>
+
+          <div class="column has-text-centered">
+            <div class="publication-links">
+              <!-- Poster PDF -->
+              <span class="link-block">
+                <a href="static/pdfs/poster.pdf" target="_blank" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><svg class="icon-svg" viewBox="0 0 384 512" aria-hidden="true" focusable="false"><path fill="currentColor" d="M181.9 256.1c-5-16-4.9-46.9-2-46.9 8.4 0 7.6 36.9 2 46.9zm-1.7 47.2c-7.7 20.2-17.3 43.3-28.4 62.7 18.3-7 39-17.2 62.9-21.9-12.7-9.6-24.9-23.4-34.5-40.8zM86.1 428.1c0 .8 13.2-5.4 34.9-40.2-6.7 6.3-29.1 24.5-34.9 40.2zM248 160h136v328c0 13.3-10.7 24-24 24H24c-13.3 0-24-10.7-24-24V24C0 10.7 10.7 0 24 0h200v136c0 13.2 10.8 24 24 24zm-8 171.8c-20-12.2-33.3-29-42.7-53.8 4.5-18.5 11.6-46.6 6.2-64.2-4.7-29.4-42.4-26.5-47.8-6.8-5 18.3-.4 44.1 8.1 77-11.6 27.6-28.7 64.6-40.8 85.8-.1 0-.1.1-.2.1-27.1 13.9-73.6 44.5-54.5 68 5.6 6.9 16 10 21.5 10 17.9 0 35.7-18 61.1-61.8 25.8-8.5 54.1-19.1 79-23.2 21.7 11.8 47.1 19.5 64 19.5 29.2 0 31.2-32 19.7-43.4-13.9-13.6-54.3-9.7-73.6-7.2zM377 105L279 7c-4.5-4.5-10.6-7-17-7h-6v128h128v-6.1c0-6.3-2.5-12.4-7-16.9zm-74.1 255.3c4.1-2.7-2.5-11.9-42.8-9 37.1 15.8 42.8 9 42.8 9z"/></svg></span>
+                  <span>Poster</span>
+                </a>
+              </span>
+              <!-- Code -->
+              <span class="link-block">
+                <a href="https://github.com/Chi-Lei-Tsai/Line_Tracing" target="_blank" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><svg class="icon-svg" viewBox="0 0 496 512" aria-hidden="true" focusable="false"><path fill="currentColor" d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                  <span>Code</span>
+                </a>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Teaser: the task and the scores -->
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+      <div class="columns is-vcentered">
+        <div class="column is-6">
+          <img src="static/images/task.png" alt="A drawing with several curved lines. One line starts at S and ends at one of five letters." class="figure-tall"/>
+        </div>
+        <div class="column is-6">
+          <h2 class="subtitle">
+            <b>Task 1.</b> Follow the line from S. Name the letter at its other end.
+            Following a line is easy for people. Most VLMs fail at it.
+          </h2>
+          <table class="table is-fullwidth acc-table">
+            <thead><tr><th>900 drawings</th><th class="has-text-right">Correct</th></tr></thead>
+            <tbody>
+              <tr><td>Gemma-4-31B</td><td class="num">57%</td></tr>
+              <tr><td>Qwen3-VL-32B</td><td class="num">39%</td></tr>
+              <tr><td>InternVL3.5-38B</td><td class="num">35%</td></tr>
+              <tr class="ours"><td>Qwen3-VL-8B (studied here)</td><td class="num">29%</td></tr>
+              <tr><td>InternVL3.5-GPT-OSS-20B</td><td class="num">18%</td></tr>
+            </tbody>
+          </table>
+          <p class="figure-caption">Guessing gives 20%.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Abstract -->
+<section class="section hero is-light">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            Charts, circuit diagrams, maps and cables all ask a reader to follow a line.
+            People do this with ease, yet most vision-language models (VLMs) fail at it:
+            when a second line runs beside the first, the model often names the end of the wrong line.
+            We ask where inside the model the line gets lost, and test each stage in turn.
+            A larger image, a zoom tool, another vision encoder and step-by-step reasoning each leave the
+            failure nearly unchanged, which leaves the language model as the only suspect.
+            A probe on the hidden states finds the next dot along a curve up to 77% of the time at
+            the middle layers of the language model, while the model's own answer picks it only 35% of the time;
+            after the middle layers, the probe loses the line as well.
+            Training LoRA on early or middle layers of the language model, with the encoder frozen,
+            raises Qwen3-VL-8B from 29% to up to 70% on new drawings; the same training on late layers gives no gain.
+            The line is lost after the middle layers of the language model.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Question and method -->
+<section class="section hero is-small">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-full">
+        <h2 class="title is-3">Where is the line lost? Test each stage.</h2>
+        <div class="content has-text-justified">
+          <p>A VLM passes the drawing through a vision encoder and then a language model, which writes the answer. We test each stage.</p>
+          <ol class="stage-list">
+            <li><b>Drawing.</b>
+              <span class="ruled-out">Ruled out:</span> an image twice as large gives +0.7 points.
+              <span class="small">Small effect:</span> a forced zoom tool moves the score from 22% to 29%.</li>
+            <li><b>Vision encoder.</b>
+              <span class="ruled-out">Ruled out:</span> two lines in one image token cause only a small loss, and
+              another encoder with the same language model scores 39% vs 35%.</li>
+            <li><b>Language model.</b> The only suspect left.</li>
+            <li><b>Answer.</b>
+              <span class="ruled-out">Ruled out:</span> step-by-step reasoning gives no gain.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- The experiment -->
+<section class="section hero is-light">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">The line is lost after the middle layers of the language model.</h2>
+    <div class="columns is-vcentered">
+      <div class="column is-5">
+        <img src="static/images/task2.png" alt="A curve with numbered dots. The task is to list the dots in order from S." class="figure-tall"/>
+        <p class="figure-caption has-text-centered"><b>Task 2.</b> From S, list the dots in order along the curve.</p>
+        <div class="content has-text-justified" style="margin-top:1.2rem">
+          <p>
+            Task 1 shows that the model fails. To see how it loses the line, we change the task:
+            the model traces the dots on a curve, and we observe how it chooses the next dot.
+            A probe reads the next dot from the hidden states, layer by layer.
+          </p>
+          <p class="big-number">77% <span class="vs">vs 35%</span></p>
+          <ul>
+            <li>A probe finds the next dot, while the model fails.</li>
+            <li>After the middle layers, the probe loses the line too.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="column is-7">
+        <img src="static/images/depth.png" alt="Probe accuracy for the next dot across language-model layers. It peaks at 77% near layer 18 and falls to 52% at layer 36. With the line removed, the probe stays near 50%." class="figure-tall"/>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- The check -->
+<section class="section hero is-small">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-full">
+        <h2 class="title is-3">If the loss is there, training before it should help. It does.</h2>
+        <div class="content has-text-justified">
+          <p class="big-number">29% &rarr; 70%</p>
+          <p>
+            Qwen3-VL-8B on Task 1, new drawings of the same kind.
+            We train LoRA on eight language-model layers with the encoder frozen, on 1,000 training drawings with one line each,
+            and test on 900 unseen ones. Late layers yield no gain despite the same data and training, so the gain is not just fine-tuning.
+            Close lines are still hard.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hero is-small">
+  <div class="hero-body">
+    <div class="container">
+      <div id="results-carousel" class="carousel results-carousel">
+        <div class="item">
+          <img src="static/images/fix.png" alt="Bar chart of accuracy on Task 1 for three models, untrained and trained on early, middle or late layers."/>
+          <h2 class="subtitle has-text-centered">
+            <em><b>Training before the loss helps.</b></em> LoRA on early or middle layers lifts all three models well above chance; LoRA on late layers does not.
+          </h2>
+        </div>
+        <div class="item">
+          <img src="static/images/gap.png" alt="Accuracy against the gap between neighbouring lines for three trained models and untrained Qwen3-VL-8B."/>
+          <h2 class="subtitle has-text-centered">
+            <em><b>Close lines are still hard.</b></em> Accuracy by the gap between neighbouring lines, in pixels.
+          </h2>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Takeaway -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="takeaway">
+      <span class="label">Takeaway</span>
+      <p>The line is lost after the middle layers in the language model.</p>
+    </div>
+  </div>
+</section>
+
+<!-- BibTeX citation -->
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <h2 class="title">BibTeX</h2>
+    <pre><code>@misc{wu2026lose,
+  title  = {Where Do {VLMs} Lose the Line? Locating the Cause of Line-Tracing Failures in Vision-Language Models},
+  author = {Wu, Chih-Jui and Tsai, Chi-Lei and Chuang, I-Hsien and Chen, Pin-Hao and Wang, Tzu-Yi},
+  year   = {2026},
+  note   = {Course project, Multimodal AI, National Taiwan University}
+}</code></pre>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content">
+          <p>
+            This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank">Academic Project Page Template</a>
+            which was adopted from the <a href="https://nerfies.github.io" target="_blank">Nerfies</a> project page.
+            We changed its content and added styles. <br>
+            This website is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">Creative Commons Attribution-ShareAlike 4.0 International License</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
