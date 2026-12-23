@@ -153,11 +153,13 @@ body {
 .stage-list .ruled-out { color: #c8322b; font-weight: 700; }
 .stage-list .small { color: #8c8c8c; font-weight: 700; }
 .takeaway { background: #1f5fa8; color: #fff; border-radius: 10px; padding: 1.5rem 2rem; }
-.takeaway .label { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.9rem; opacity: 0.85; }
+.takeaway .label { color: #fff; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.9rem; opacity: 0.85; }
 .takeaway p { font-family: 'Google Sans', sans-serif; font-size: 1.5rem; font-weight: 700; margin-top: 0.3rem; }
 
 .details-table { background: transparent; }
 .details-table td:first-child { white-space: nowrap; font-weight: 700; padding-right: 1.5rem; }
+
+footer .credits { font-size: 0.85rem; color: #7a7a7a; }
 
 /* Inline SVG icons (Font Awesome Free 5.15.1 paths) for the link buttons. */
 .icon-svg {
