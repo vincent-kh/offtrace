@@ -121,6 +121,7 @@
             after the middle layers, the probe loses the line as well.
             Training LoRA on early or middle layers of the language model, with the encoder frozen,
             raises Qwen3-VL-8B from 29% to up to 70% on new drawings; the same training on late layers gives no gain.
+            The gain does not reach real cable photos.
             The line is lost after the middle layers of the language model.
           </p>
         </div>
@@ -142,8 +143,9 @@
               <span class="ruled-out">Ruled out:</span> an image twice as large gives +0.7 points.
               <span class="small">Small effect:</span> a forced zoom tool moves the score from 22% to 29%.</li>
             <li><b>Vision encoder.</b>
-              <span class="ruled-out">Ruled out:</span> two lines in one image token cause only a small loss, and
-              another encoder with the same language model scores 39% vs 35%.</li>
+              <span class="ruled-out">Ruled out:</span> lines one to four image tokens apart give no gain, and
+              another encoder with the same language model scores 39% vs 35%.
+              <span class="small">Small effect:</span> two lines in one image token cost 6 to 8 points.</li>
             <li><b>Language model.</b> The only suspect left.</li>
             <li><b>Answer.</b>
               <span class="ruled-out">Ruled out:</span> step-by-step reasoning gives no gain.</li>
@@ -176,7 +178,7 @@
         </div>
       </div>
       <div class="column is-7">
-        <img src="static/images/depth.png" alt="Probe accuracy for the next dot across language-model layers. It peaks at 77% near layer 18 and falls to 52% at layer 36. With the line removed, the probe stays near 50%." class="figure-tall"/>
+        <img src="static/images/depth.png" alt="Probe accuracy for the next dot across language-model layers. It peaks at 77% after 19 of the 36 layers and falls to 52% at the last layer. With the line removed, the probe stays near 50%." class="figure-tall"/>
       </div>
     </div>
   </div>
@@ -191,10 +193,10 @@
         <div class="content has-text-justified">
           <p class="big-number">29% &rarr; 70%</p>
           <p>
-            Qwen3-VL-8B on Task 1, new drawings of the same kind.
-            We train LoRA on eight language-model layers with the encoder frozen, on 1,000 training drawings with one line each,
-            and test on 900 unseen ones. Late layers yield no gain despite the same data and training, so the gain is not just fine-tuning.
-            Close lines are still hard.
+            Qwen3-VL-8B on the 900 drawings of Task 1, none of them used for training.
+            We train LoRA on eight language-model layers with the encoder frozen, on 1,000 varied training drawings.
+            Late layers yield no gain with the same data and budget, so the gain is not just fine-tuning.
+            The gain does not reach real cable photos, and close lines stay hard for InternVL and Gemma.
           </p>
         </div>
       </div>
@@ -215,7 +217,7 @@
         <div class="item">
           <img src="static/images/gap.png" alt="Accuracy against the gap between neighbouring lines for three trained models and untrained Qwen3-VL-8B."/>
           <h2 class="subtitle has-text-centered">
-            <em><b>Close lines are still hard.</b></em> Accuracy by the gap between neighbouring lines, in pixels.
+            <em><b>Close lines stay hard for InternVL and Gemma.</b></em> Accuracy by the gap between neighbouring lines, in pixels.
           </h2>
         </div>
       </div>
@@ -233,12 +235,40 @@
   </div>
 </section>
 
+<!-- Supplementary pages (Markdown files at the root of the repository) -->
+<section class="section hero is-light" id="details">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Beyond the poster</h2>
+    <div class="content has-text-justified">
+      <p>The full numbers, the controls and the limits behind each claim are on seven supplementary pages.</p>
+    </div>
+    <table class="table is-fullwidth details-table">
+      <tbody>
+        <tr><td><a href="https://github.com/vincent-kh/offtrace/blob/main/01-background.md" target="_blank">1. Background</a></td>
+            <td>The two tasks, the measures and seven model runs on Task 1. Only Gemma-4-31B follows the line, and only at wide gaps.</td></tr>
+        <tr><td><a href="https://github.com/vincent-kh/offtrace/blob/main/02-shortcuts.md" target="_blank">2. Shortcuts</a></td>
+            <td>Task 1 took four versions. Line-tracing drawings are full of local shortcuts, and about half of the lead of Qwen3-VL-32B came from them.</td></tr>
+        <tr><td><a href="https://github.com/vincent-kh/offtrace/blob/main/03-ruled-out.md" target="_blank">3. Ruled-out stages</a></td>
+            <td>Resolution, zoom, the token grid, the encoder and reasoning: the evidence, the controls and the limits of each test.</td></tr>
+        <tr><td><a href="https://github.com/vincent-kh/offtrace/blob/main/04-where-lost.md" target="_blank">4. Inside the language model</a></td>
+            <td>The next-dot probe by depth, which tokens carry the line, and where Qwen3-VL-32B reads it on Task 1.</td></tr>
+        <tr><td><a href="https://github.com/vincent-kh/offtrace/blob/main/05-lora-fix.md" target="_blank">5. The LoRA fix</a></td>
+            <td>Three models, five more tests, and what stays hard: crossings, close lines and real cable photos.</td></tr>
+        <tr><td><a href="https://github.com/vincent-kh/offtrace/blob/main/06-limitations.md" target="_blank">6. Limitations</a></td>
+            <td>4-bit models, one prompt wording, exploratory analyses and few training runs.</td></tr>
+        <tr><td><a href="https://github.com/vincent-kh/offtrace/blob/main/07-setup.md" target="_blank">7. Setup</a></td>
+            <td>Models, drawings, prompts, statistics and hardware.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
 <!-- BibTeX citation -->
 <section class="section" id="BibTeX">
   <div class="container is-max-desktop content">
     <h2 class="title">BibTeX</h2>
     <pre><code>@misc{wu2026lose,
-  title  = {Where Do {VLMs} Lose the Line? Locating the Cause of Line-Tracing Failures in Vision-Language Models},
+  title  = {Where Do {VLMs} Lose the Line? Locating and Fixing Line-Tracing Failure in Vision-Language Models},
   author = {Wu, Chih-Jui and Tsai, Chi-Lei and Chuang, I-Hsien and Chen, Pin-Hao and Wang, Tzu-Yi},
   year   = {2026},
   note   = {Course project, Multimodal AI, National Taiwan University}

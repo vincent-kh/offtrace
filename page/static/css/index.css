@@ -156,6 +156,9 @@ body {
 .takeaway .label { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.9rem; opacity: 0.85; }
 .takeaway p { font-family: 'Google Sans', sans-serif; font-size: 1.5rem; font-weight: 700; margin-top: 0.3rem; }
 
+.details-table { background: transparent; }
+.details-table td:first-child { white-space: nowrap; font-weight: 700; padding-right: 1.5rem; }
+
 /* Inline SVG icons (Font Awesome Free 5.15.1 paths) for the link buttons. */
 .icon-svg {
   height: 1em;
