@@ -1,0 +1,2 @@
+numpy>=1.24
+pillow==12.3.0    # the version our images were drawn with; other versions can differ in a few pixels
